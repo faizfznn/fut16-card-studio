@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'DINProCondensed';
+  src: url('/fonts/DINPRO-COND.OTF') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DINProCondensed';
+  src: url('/fonts/DINPRO-CONDMEDIUM.OTF') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DINProCondensed';
+  src: url('/fonts/DINPRO-CONDBOLD.OTF') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DINProCondensed';
+  src: url('/fonts/DINPRO-CONDBLACK.OTF') format('opentype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'UltimateTeamIcons';
+  src: url('/fonts/UltimateTeam-Icons-26.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --studio-bg: #0b0f14;
+    --studio-surface: #131922;
+    --studio-surface-elevated: #18202c;
+    --studio-border: #242d3b;
+    --studio-accent: #eab308;
+    --studio-text: #f8fafc;
+    --studio-muted: #94a3b8;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--studio-bg);
+    color: var(--studio-text);
+  }
+}
+
+.font-fut-icons {
+  font-family: 'UltimateTeamIcons', sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.checkerboard-bg {
+  background-color: #11161f;
+  background-image:
+    linear-gradient(45deg, #1a2230 25%, transparent 25%),
+    linear-gradient(-45deg, #1a2230 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1a2230 75%),
+    linear-gradient(-45deg, transparent 75%, #1a2230 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.studio-grid-bg {
+  background-color: #0b0f14;
+  background-image: radial-gradient(circle at 50% 42%, #161f2d 0%, #0b0f14 72%);
+}
+
+input[type="range"] {
+  accent-color: #eab308;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
