@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { BadgePreset } from '../data/fut16Presets';
-import { readLocalImageFile } from '../engine/fileUpload';
+import { IMAGE_ACCEPT_ATTR, readLocalImageFile } from '../engine/fileUpload';
 import type { BadgeSource } from '../schemas/cardSchema';
 
 interface BadgePickerProps {
@@ -14,6 +14,7 @@ interface BadgePickerProps {
 export function BadgePicker({ id, label, value, presets, onChange }: BadgePickerProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const selectedPreset =
     value.kind === 'preset' ? presets.find((item) => item.id === value.id) : undefined;
@@ -30,13 +31,18 @@ export function BadgePicker({ id, label, value, presets, onChange }: BadgePicker
     if (!file) {
       return;
     }
-    const result = await readLocalImageFile(file);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
+    setIsProcessing(true);
     setError(null);
-    onChange({ kind: 'upload', dataUrl: result.dataUrl });
+    try {
+      const result = await readLocalImageFile(file);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      onChange({ kind: 'upload', dataUrl: result.dataUrl });
+    } finally {
+      setIsProcessing(false);
+    }
   }
 
   return (
@@ -48,10 +54,11 @@ export function BadgePicker({ id, label, value, presets, onChange }: BadgePicker
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            disabled={isProcessing}
             onClick={() => inputRef.current?.click()}
-            className="rounded-md border border-[#242d3b] bg-[#131922] px-2 py-1 text-[11px] font-medium text-[#f8fafc] transition-colors hover:border-[#3b4a62] hover:bg-[#1a2230] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eab308]"
+            className="rounded-md border border-[#242d3b] bg-[#131922] px-2 py-1 text-[11px] font-medium text-[#f8fafc] transition-colors hover:border-[#3b4a62] hover:bg-[#1a2230] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eab308]"
           >
-            Upload
+            {isProcessing ? 'Loading...' : 'Upload'}
           </button>
           {value.kind !== 'none' && (
             <button
@@ -68,7 +75,7 @@ export function BadgePicker({ id, label, value, presets, onChange }: BadgePicker
       <input
         ref={inputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp"
+        accept={IMAGE_ACCEPT_ATTR}
         onChange={(event) => void handleUpload(event)}
         className="sr-only"
       />

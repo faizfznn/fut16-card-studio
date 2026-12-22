@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { PORTRAIT_ANCHOR } from '../engine/cardRenderer';
-import { readLocalImageFile } from '../engine/fileUpload';
+import { IMAGE_ACCEPT_ATTR, readLocalImageFile } from '../engine/fileUpload';
 import type { PhotoCropState } from '../schemas/cardSchema';
 
 interface PhotoCropperSectionProps {
@@ -17,6 +17,7 @@ export function PhotoCropperSection({ photo, onChange }: PhotoCropperSectionProp
   const viewportRef = useRef<HTMLDivElement | null>(null);
 
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
 
@@ -31,18 +32,23 @@ export function PhotoCropperSection({ photo, onChange }: PhotoCropperSectionProp
     if (!file) {
       return;
     }
-    const result = await readLocalImageFile(file);
-    if (!result.ok) {
-      setUploadError(result.error);
-      return;
-    }
+    setIsProcessing(true);
     setUploadError(null);
-    onChange({
-      dataUrl: result.dataUrl,
-      scale: 1.0,
-      offsetX: 0,
-      offsetY: 0,
-    });
+    try {
+      const result = await readLocalImageFile(file);
+      if (!result.ok) {
+        setUploadError(result.error);
+        return;
+      }
+      onChange({
+        dataUrl: result.dataUrl,
+        scale: 1.0,
+        offsetX: 0,
+        offsetY: 0,
+      });
+    } finally {
+      setIsProcessing(false);
+    }
   }
 
   function handleFileInputChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -129,7 +135,7 @@ export function PhotoCropperSection({ photo, onChange }: PhotoCropperSectionProp
             Player Photo Upload & Crop
           </h2>
           <p className="text-xs text-[#94a3b8]">
-            Upload directly from your device (PNG, JPG, WEBP). Zoom up to 300% and drag to crop.
+            Upload directly from your device (PNG, JPG, WEBP, HEIC). Zoom up to 300% and drag to crop.
           </p>
         </div>
 
@@ -149,7 +155,7 @@ export function PhotoCropperSection({ photo, onChange }: PhotoCropperSectionProp
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept={IMAGE_ACCEPT_ATTR}
         onChange={handleFileInputChange}
         className="sr-only"
         id="player-photo-upload"
@@ -191,10 +197,11 @@ export function PhotoCropperSection({ photo, onChange }: PhotoCropperSectionProp
           </p>
           <button
             type="button"
+            disabled={isProcessing}
             onClick={() => fileInputRef.current?.click()}
-            className="mt-4 inline-flex h-8 items-center justify-center rounded-lg bg-[#eab308] px-3.5 text-xs font-semibold text-[#0b0f14] transition-colors hover:bg-[#facc15] active:bg-[#ca8a04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eab308] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131922]"
+            className="mt-4 inline-flex h-8 items-center justify-center rounded-lg bg-[#eab308] px-3.5 text-xs font-semibold text-[#0b0f14] transition-colors hover:bg-[#facc15] active:bg-[#ca8a04] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eab308] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131922]"
           >
-            Upload Photo
+            {isProcessing ? 'Converting Image...' : 'Upload Photo'}
           </button>
         </div>
       ) : (
@@ -242,10 +249,11 @@ export function PhotoCropperSection({ photo, onChange }: PhotoCropperSectionProp
 
             <button
               type="button"
+              disabled={isProcessing}
               onClick={() => fileInputRef.current?.click()}
-              className="w-full rounded-lg border border-[#242d3b] bg-[#0b0f14] py-1.5 text-xs font-medium text-[#f8fafc] transition-colors hover:border-[#3b4a62] hover:bg-[#18202c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eab308]"
+              className="w-full rounded-lg border border-[#242d3b] bg-[#0b0f14] py-1.5 text-xs font-medium text-[#f8fafc] transition-colors hover:border-[#3b4a62] hover:bg-[#18202c] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eab308]"
             >
-              Replace Photo
+              {isProcessing ? 'Converting...' : 'Replace Photo'}
             </button>
           </div>
 
