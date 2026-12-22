@@ -54,6 +54,7 @@ interface StatNumberInputProps {
   value: number;
   min: number;
   max: number;
+  className?: string;
   onCommit: (next: number) => void;
 }
 
@@ -63,6 +64,7 @@ function StatNumberInput({
   value,
   min,
   max,
+  className = 'w-14 shrink-0 bg-transparent text-left text-sm font-bold text-[#f8fafc] tabular-nums focus:outline-none',
   onCommit,
 }: StatNumberInputProps) {
   const [draft, setDraft] = useState(String(value));
@@ -101,7 +103,7 @@ function StatNumberInput({
         setDraft(String(committed));
         onCommit(committed);
       }}
-      className="w-14 shrink-0 bg-transparent text-left text-sm font-bold text-[#f8fafc] tabular-nums focus:outline-none"
+      className={className}
     />
   );
 }
@@ -138,7 +140,7 @@ export function InspectorPanel({
               Card Template & Identity
             </h2>
             <p className="text-xs text-[#94a3b8]">
-              18 FIFA 16 rarities, 1–999 OVR rating, and custom position text
+              18 FIFA 16 rarities, -999 to 999 OVR rating, and custom position text
             </p>
           </div>
         </div>
@@ -184,37 +186,32 @@ export function InspectorPanel({
               </div>
             </div>
 
-            {/* OVR Rating Stepper (1–999) */}
+            {/* OVR Rating Stepper (-999 to 999) */}
             <div>
               <label
                 htmlFor="player-rating-input"
                 className="mb-1.5 block text-xs font-medium text-[#94a3b8]"
               >
-                OVR (1–999)
+                OVR (-999–999)
               </label>
               <div className="flex h-10 items-center overflow-hidden rounded-lg border border-[#242d3b] bg-[#0b0f14] focus-within:border-[#eab308] focus-within:ring-1 focus-within:ring-[#eab308]">
                 <button
                   type="button"
                   aria-label="Decrease overall rating"
                   onClick={() =>
-                    onUpdateField('rating', Math.max(1, state.rating - 1))
+                    onUpdateField('rating', Math.max(-999, state.rating - 1))
                   }
                   className="flex h-full w-8 shrink-0 items-center justify-center text-sm text-[#94a3b8] hover:bg-[#18202c] hover:text-[#f8fafc]"
                 >
                   −
                 </button>
-                <input
+                <StatNumberInput
                   id="player-rating-input"
-                  type="number"
-                  min={1}
+                  ariaLabel="Overall rating"
+                  min={-999}
                   max={999}
                   value={state.rating}
-                  onChange={(event) =>
-                    onUpdateField(
-                      'rating',
-                      clampNumeric(event.target.value, 1, 999, state.rating),
-                    )
-                  }
+                  onCommit={(nextVal) => onUpdateField('rating', nextVal)}
                   className="h-full w-full min-w-0 bg-transparent text-center text-sm font-bold text-[#f8fafc] tabular-nums focus:outline-none"
                 />
                 <button
