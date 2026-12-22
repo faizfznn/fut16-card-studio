@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   CARD_TEMPLATES,
   CHEM_ICON_TONE_OPTIONS,
@@ -45,6 +46,64 @@ function clampNumeric(raw: string, min: number, max: number, fallback: number): 
     return fallback;
   }
   return Math.min(max, Math.max(min, parsed));
+}
+
+interface StatNumberInputProps {
+  id: string;
+  ariaLabel: string;
+  value: number;
+  min: number;
+  max: number;
+  onCommit: (next: number) => void;
+}
+
+function StatNumberInput({
+  id,
+  ariaLabel,
+  value,
+  min,
+  max,
+  onCommit,
+}: StatNumberInputProps) {
+  const [draft, setDraft] = useState(String(value));
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    if (!isFocused) {
+      setDraft(String(value));
+    }
+  }, [value, isFocused]);
+
+  return (
+    <input
+      id={id}
+      type="text"
+      inputMode="numeric"
+      aria-label={ariaLabel}
+      value={isFocused ? draft : String(value)}
+      onFocus={() => {
+        setIsFocused(true);
+        setDraft(String(value));
+      }}
+      onChange={(event) => {
+        const raw = event.target.value;
+        if (!/^-?\d*$/.test(raw)) {
+          return;
+        }
+        setDraft(raw);
+        if (raw !== '' && raw !== '-') {
+          onCommit(clampNumeric(raw, min, max, value));
+        }
+      }}
+      onBlur={() => {
+        setIsFocused(false);
+        const committed = clampNumeric(draft, min, max, value);
+        setDraft(String(committed));
+        onCommit(committed);
+      }}
+      className="w-14 shrink-0 bg-transparent text-left text-sm font-bold text-[#f8fafc] tabular-nums focus:outline-none"
+    />
+  );
 }
 
 export function InspectorPanel({
@@ -247,7 +306,7 @@ export function InspectorPanel({
               Core Attributes
             </h2>
             <p className="text-xs text-[#94a3b8]">
-              Edit both the abbreviation label (e.g. PAC, DRI) and stat value (0–999)
+              Edit both the abbreviation label (e.g. PAC, DRI) and stat value (-999 to 999)
             </p>
           </div>
 
@@ -280,19 +339,15 @@ export function InspectorPanel({
               key={attr.id}
               className="flex items-center gap-2 rounded-lg border border-[#242d3b] bg-[#0b0f14] px-3 py-2 focus-within:border-[#eab308] focus-within:ring-1 focus-within:ring-[#eab308]"
             >
-              <input
+              <StatNumberInput
                 id={`stat-value-${index}`}
-                type="number"
-                aria-label={`Attribute ${index + 1} value`}
-                min={0}
+                ariaLabel={`Attribute ${index + 1} value`}
+                min={-999}
                 max={999}
                 value={attr.value}
-                onChange={(event) =>
-                  onUpdateAttributeItem(index, {
-                    value: clampNumeric(event.target.value, 0, 999, attr.value),
-                  })
+                onCommit={(nextVal) =>
+                  onUpdateAttributeItem(index, { value: nextVal })
                 }
-                className="w-12 shrink-0 bg-transparent text-left text-sm font-bold text-[#f8fafc] tabular-nums focus:outline-none"
               />
               <span aria-hidden="true" className="h-4 w-px shrink-0 bg-[#242d3b]" />
               <input

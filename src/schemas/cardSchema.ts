@@ -82,7 +82,7 @@ export const chemIconToneSchema = z.enum(CHEM_ICON_TONES);
 export const chemStyleIconIdSchema = z.enum(CHEM_STYLE_ICON_IDS);
 
 export const ratingValueSchema = z.number().int().min(1).max(999);
-export const attributeValueSchema = z.number().int().min(0).max(999);
+export const attributeValueSchema = z.number().int().min(-999).max(999);
 
 export const cardAttributeItemSchema = z.object({
   id: z.string().min(1),
