@@ -40,22 +40,36 @@ interface InspectorPanelProps {
   onUpdateSkillBadge: (patch: Partial<SkillBadgeState>) => void;
 }
 
-function clampNumeric(raw: string, min: number, max: number, fallback: number): number {
+function normalizeStatString(
+  raw: string,
+  min: number,
+  max: number,
+  fallback: string,
+): string {
   const parsed = Number.parseInt(raw, 10);
   if (Number.isNaN(parsed)) {
     return fallback;
   }
-  return Math.min(max, Math.max(min, parsed));
+  if (parsed < min) {
+    return String(min);
+  }
+  if (parsed > max) {
+    return String(max);
+  }
+  // Preserve leading zeros (e.g. "00", "07", "-05") up to 3 digits
+  const isNegative = raw.startsWith('-');
+  const digits = (isNegative ? raw.slice(1) : raw).slice(0, 3);
+  return isNegative ? `-${digits}` : digits;
 }
 
 interface StatNumberInputProps {
   id: string;
   ariaLabel: string;
-  value: number;
+  value: string;
   min: number;
   max: number;
   className?: string;
-  onCommit: (next: number) => void;
+  onCommit: (next: string) => void;
 }
 
 function StatNumberInput({
@@ -67,12 +81,12 @@ function StatNumberInput({
   className = 'w-14 shrink-0 bg-transparent text-left text-sm font-bold text-[#f8fafc] tabular-nums focus:outline-none',
   onCommit,
 }: StatNumberInputProps) {
-  const [draft, setDraft] = useState(String(value));
+  const [draft, setDraft] = useState(value);
   const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
     if (!isFocused) {
-      setDraft(String(value));
+      setDraft(value);
     }
   }, [value, isFocused]);
 
@@ -82,25 +96,25 @@ function StatNumberInput({
       type="text"
       inputMode="numeric"
       aria-label={ariaLabel}
-      value={isFocused ? draft : String(value)}
+      value={isFocused ? draft : value}
       onFocus={() => {
         setIsFocused(true);
-        setDraft(String(value));
+        setDraft(value);
       }}
       onChange={(event) => {
         const raw = event.target.value;
-        if (!/^-?\d*$/.test(raw)) {
+        if (!/^-?\d{0,3}$/.test(raw)) {
           return;
         }
         setDraft(raw);
         if (raw !== '' && raw !== '-') {
-          onCommit(clampNumeric(raw, min, max, value));
+          onCommit(normalizeStatString(raw, min, max, value));
         }
       }}
       onBlur={() => {
         setIsFocused(false);
-        const committed = clampNumeric(draft, min, max, value);
-        setDraft(String(committed));
+        const committed = normalizeStatString(draft, min, max, value);
+        setDraft(committed);
         onCommit(committed);
       }}
       className={className}
@@ -198,9 +212,11 @@ export function InspectorPanel({
                 <button
                   type="button"
                   aria-label="Decrease overall rating"
-                  onClick={() =>
-                    onUpdateField('rating', Math.max(-999, state.rating - 1))
-                  }
+                  onClick={() => {
+                    const current = Number.parseInt(state.rating, 10);
+                    const next = Math.max(-999, (Number.isNaN(current) ? 0 : current) - 1);
+                    onUpdateField('rating', String(next));
+                  }}
                   className="flex h-full w-8 shrink-0 items-center justify-center text-sm text-[#94a3b8] hover:bg-[#18202c] hover:text-[#f8fafc]"
                 >
                   −
@@ -217,9 +233,11 @@ export function InspectorPanel({
                 <button
                   type="button"
                   aria-label="Increase overall rating"
-                  onClick={() =>
-                    onUpdateField('rating', Math.min(999, state.rating + 1))
-                  }
+                  onClick={() => {
+                    const current = Number.parseInt(state.rating, 10);
+                    const next = Math.min(999, (Number.isNaN(current) ? 0 : current) + 1);
+                    onUpdateField('rating', String(next));
+                  }}
                   className="flex h-full w-8 shrink-0 items-center justify-center text-sm text-[#94a3b8] hover:bg-[#18202c] hover:text-[#f8fafc]"
                 >
                   +

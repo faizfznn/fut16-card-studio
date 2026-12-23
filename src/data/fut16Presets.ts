@@ -398,17 +398,17 @@ export const CLUB_PRESETS = [
 ] as const satisfies readonly BadgePreset[];
 
 export const DEFAULT_ATTRIBUTES: CardAttributesTuple = [
-  { id: 'attr-0', label: 'PAC', value: 92 },
-  { id: 'attr-1', label: 'DRI', value: 95 },
-  { id: 'attr-2', label: 'SHO', value: 88 },
-  { id: 'attr-3', label: 'DEF', value: 24 },
-  { id: 'attr-4', label: 'PAS', value: 86 },
-  { id: 'attr-5', label: 'PHY', value: 62 },
+  { id: 'attr-0', label: 'PAC', value: '92' },
+  { id: 'attr-1', label: 'DRI', value: '95' },
+  { id: 'attr-2', label: 'SHO', value: '88' },
+  { id: 'attr-3', label: 'DEF', value: '24' },
+  { id: 'attr-4', label: 'PAS', value: '86' },
+  { id: 'attr-5', label: 'PHY', value: '62' },
 ];
 
 export const DEFAULT_CARD_STATE: CardState = {
   templateId: 'gold1',
-  rating: 94,
+  rating: '94',
   position: 'RW',
   playerName: 'MESSI',
   attributes: DEFAULT_ATTRIBUTES,

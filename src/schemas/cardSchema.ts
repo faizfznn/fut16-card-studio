@@ -81,8 +81,24 @@ export const cardTemplateIdSchema = z.enum(CARD_TEMPLATE_IDS);
 export const chemIconToneSchema = z.enum(CHEM_ICON_TONES);
 export const chemStyleIconIdSchema = z.enum(CHEM_STYLE_ICON_IDS);
 
-export const ratingValueSchema = z.number().int().min(-999).max(999);
-export const attributeValueSchema = z.number().int().min(-999).max(999);
+const numericDisplayStringSchema = z.union([
+  z
+    .number()
+    .int()
+    .min(-999)
+    .max(999)
+    .transform((num) => String(num)),
+  z
+    .string()
+    .regex(/^-?\d{1,3}$/)
+    .refine((raw) => {
+      const parsed = Number.parseInt(raw, 10);
+      return parsed >= -999 && parsed <= 999;
+    }),
+]);
+
+export const ratingValueSchema = numericDisplayStringSchema;
+export const attributeValueSchema = numericDisplayStringSchema;
 
 export const cardAttributeItemSchema = z.object({
   id: z.string().min(1),
